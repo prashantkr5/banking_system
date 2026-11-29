@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum NotificationType {
+  TRANSFER_SUCCESS
+  TRANSFER_FAILED
+  ACCOUNT_CREATED
+  SECURITY_ALERT
+}
+
+enum DeliveryStatus {
+  SENT
+  FAILED
+  PENDING
+}
+
+model NotificationLog {
+  id        String           @id @default(uuid())
+  eventId   String           @unique
+  recipient String
+  type      NotificationType
+  subject   String
+  content   String
+  status    DeliveryStatus   @default(SENT)
+  metadata  Json?
+  createdAt DateTime         @default(now())
+
+  @@index([recipient])
+  @@index([type])
+  @@index([createdAt])
+  @@map("notification_logs")
+}
+
+model FailedNotificationDLQ {
+  id           String   @id @default(uuid())
+  topic        String
+  eventId      String?
+  payload      Json
+  errorMessage String
+  retryCount   Int      @default(0)
+  resolved     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([topic])
+  @@index([resolved])
+  @@map("failed_notifications_dlq")
+}

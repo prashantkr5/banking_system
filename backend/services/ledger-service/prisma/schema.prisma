@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EntryType {
+  DEBIT
+  CREDIT
+}
+
+enum TransactionStatus {
+  POSTED
+  VOID
+}
+
+model LedgerTransaction {
+  id               String            @id @default(uuid())
+  transferId       String            @unique
+  currency         String            @default("USD")
+  totalAmountMinor BigInt
+  description      String?
+  status           TransactionStatus @default(POSTED)
+  postedAt         DateTime          @default(now())
+  createdAt        DateTime          @default(now())
+  entries          LedgerEntry[]
+
+  @@index([transferId])
+  @@index([postedAt])
+  @@map("ledger_transactions")
+}
+
+model LedgerEntry {
+  id            String            @id @default(uuid())
+  transactionId String
+  transaction   LedgerTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  accountId     String
+  entryType     EntryType
+  amountMinor   BigInt
+  currency      String            @default("USD")
+  createdAt     DateTime          @default(now())
+
+  @@index([accountId])
+  @@index([transactionId])
+  @@index([entryType])
+  @@map("ledger_entries")
+}

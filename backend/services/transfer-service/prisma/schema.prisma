@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TransferStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  COMPENSATED
+}
+
+enum SagaStepStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  COMPENSATED
+}
+
+enum OutboxStatus {
+  PENDING
+  PUBLISHED
+  FAILED
+}
+
+model Transfer {
+  id                   String         @id @default(uuid())
+  idempotencyKey       String         @unique
+  sourceAccountId      String
+  destinationAccountId String
+  amountMinor          BigInt
+  currency             String         @default("USD")
+  customerId           String
+  status               TransferStatus @default(PENDING)
+  failureReason        String?
+  description          String?
+  completedAt          DateTime?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+  steps                SagaStep[]
+
+  @@index([customerId])
+  @@index([sourceAccountId])
+  @@index([destinationAccountId])
+  @@index([status])
+  @@map("transfers")
+}
+
+model SagaStep {
+  id         String         @id @default(uuid())
+  transferId String
+  transfer   Transfer       @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  stepName   String
+  status     SagaStepStatus @default(PENDING)
+  payload    Json?
+  response   Json?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@index([transferId])
+  @@map("saga_steps")
+}
+
+model OutboxEvent {
+  id            String       @id @default(uuid())
+  aggregateType String       @default("TRANSFER")
+  aggregateId   String
+  eventType     String
+  topic         String
+  payload       Json
+  status        OutboxStatus @default(PENDING)
+  retryCount    Int          @default(0)
+  error         String?
+  publishedAt   DateTime?
+  createdAt     DateTime     @default(now())
+
+  @@index([status])
+  @@index([topic])
+  @@map("outbox_events")
+}
+
+model IdempotencyRecord {
+  key            String   @id
+  customerId     String
+  requestHash    String
+  responseStatus Int?
+  responseBody   Json?
+  createdAt      DateTime @default(now())
+  expiresAt      DateTime
+
+  @@index([customerId])
+  @@map("idempotency_records")
+}

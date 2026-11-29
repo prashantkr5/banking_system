@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RiskDecision {
+  APPROVED
+  FLAGGED
+  REJECTED
+}
+
+model RiskRule {
+  id             String   @id @default(uuid())
+  code           String   @unique
+  name           String
+  description    String?
+  thresholdValue BigInt
+  isEnabled      Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("risk_rules")
+}
+
+model DailyAccountVelocity {
+  id               String   @id @default(uuid())
+  accountId        String
+  date             String
+  totalAmountMinor BigInt   @default(0)
+  transferCount    Int      @default(0)
+  updatedAt        DateTime @updatedAt
+
+  @@unique([accountId, date])
+  @@index([accountId])
+  @@map("daily_account_velocities")
+}
+
+model RiskEvaluation {
+  id             String       @id @default(uuid())
+  accountId      String
+  customerId     String
+  amountMinor    BigInt
+  currency       String
+  decision       RiskDecision
+  triggeredRules String[]
+  reason         String?
+  createdAt      DateTime     @default(now())
+
+  @@index([accountId])
+  @@index([customerId])
+  @@index([decision])
+  @@map("risk_evaluations")
+}
