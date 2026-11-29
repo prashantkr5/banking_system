@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountType {
+  SAVINGS
+  CHECKING
+  BUSINESS
+}
+
+enum AccountStatus {
+  ACTIVE
+  LOCKED
+  FROZEN
+  CLOSED
+}
+
+enum HoldStatus {
+  ACTIVE
+  RELEASED
+  SETTLED
+}
+
+model BankAccount {
+  id                    String           @id @default(uuid())
+  accountNumber         String           @unique
+  customerId            String
+  accountType           AccountType      @default(CHECKING)
+  status                AccountStatus    @default(ACTIVE)
+  currency              String           @default("USD")
+  balanceMinor          BigInt           @default(0)
+  availableBalanceMinor BigInt           @default(0)
+  version               Int              @default(1)
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+  holds                 AccountHold[]
+  history               BalanceHistory[]
+
+  @@index([customerId])
+  @@index([accountNumber])
+  @@index([status])
+  @@map("bank_accounts")
+}
+
+model AccountHold {
+  id           String      @id @default(uuid())
+  accountId    String
+  account      BankAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  referenceId  String      @unique
+  amountMinor  BigInt
+  status       HoldStatus  @default(ACTIVE)
+  reason       String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([accountId])
+  @@index([referenceId])
+  @@map("account_holds")
+}
+
+model BalanceHistory {
+  id                   String      @id @default(uuid())
+  accountId            String
+  account              BankAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  amountMinor          BigInt
+  previousBalanceMinor BigInt
+  newBalanceMinor      BigInt
+  operation            String
+  referenceId          String?
+  createdAt            DateTime    @default(now())
+
+  @@index([accountId])
+  @@index([referenceId])
+  @@map("balance_history")
+}
