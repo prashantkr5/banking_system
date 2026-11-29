@@ -1,0 +1,129 @@
+_format_version: "3.0"
+
+services:
+  # 1. Auth Service
+  - name: auth-service
+    url: http://auth-service:3001
+    routes:
+      - name: auth-routes
+        paths:
+          - /v1/auth
+        strip_path: false
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 60
+          policy: local
+
+  # 2. Customer Service
+  - name: customer-service
+    url: http://customer-service:3002
+    routes:
+      - name: customer-routes
+        paths:
+          - /v1/customers
+        strip_path: false
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 120
+          policy: local
+
+  # 3. Account Service
+  - name: account-service
+    url: http://account-service:3003
+    routes:
+      - name: account-routes
+        paths:
+          - /v1/accounts
+        strip_path: false
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 120
+          policy: local
+
+  # 4. Transfer Service
+  - name: transfer-service
+    url: http://transfer-service:3004
+    routes:
+      - name: transfer-routes
+        paths:
+          - /v1/transfers
+        strip_path: false
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 60
+          policy: local
+
+  # 5. Ledger Service
+  - name: ledger-service
+    url: http://ledger-service:3005
+    routes:
+      - name: ledger-routes
+        paths:
+          - /v1/ledger
+        strip_path: false
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 120
+          policy: local
+
+  # 6. Risk Service
+  - name: risk-service
+    url: http://risk-service:3006
+    routes:
+      - name: risk-routes
+        paths:
+          - /v1/risk
+        strip_path: false
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 120
+          policy: local
+
+  # 7. Notification Service
+  - name: notification-service
+    url: http://notification-service:3007
+    routes:
+      - name: notification-routes
+        paths:
+          - /v1/notifications
+        strip_path: false
+
+# Global Plugins
+plugins:
+  - name: cors
+    config:
+      origins:
+        - "*"
+      methods:
+        - GET
+        - POST
+        - PUT
+        - PATCH
+        - DELETE
+        - OPTIONS
+      headers:
+        - Accept
+        - Accept-Version
+        - Content-Length
+        - Content-MD5
+        - Content-Type
+        - Date
+        - Authorization
+        - x-correlation-id
+        - x-idempotency-key
+      exposed_headers:
+        - x-correlation-id
+      credentials: true
+      max_age: 3600
+
+  - name: correlation-id
+    config:
+      header_name: x-correlation-id
+      generator: uuid
+      echo_downstream: true

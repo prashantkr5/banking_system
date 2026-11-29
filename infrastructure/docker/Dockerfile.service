@@ -1,0 +1,63 @@
+# ========================================================
+# Multi-Stage Dockerfile for Banking Microservices
+# ========================================================
+
+# Stage 1: Build
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Install build dependencies
+RUN apk add --no-cache python3 make g++
+
+# Copy workspace package manifests
+COPY package.json tsconfig.base.json ./
+COPY backend/shared/package.json ./backend/shared/
+COPY backend/shared/tsconfig.json ./backend/shared/
+
+ARG SERVICE_NAME
+COPY backend/services/${SERVICE_NAME}/package.json ./backend/services/${SERVICE_NAME}/
+COPY backend/services/${SERVICE_NAME}/tsconfig.json ./backend/services/${SERVICE_NAME}/
+
+# Install all dependencies
+RUN npm install
+
+# Copy shared library source and compile it
+COPY backend/shared/src ./backend/shared/src
+RUN npm run build --workspace=backend/shared
+
+# Copy service source code and prisma schema
+COPY backend/services/${SERVICE_NAME}/src ./backend/services/${SERVICE_NAME}/src
+COPY backend/services/${SERVICE_NAME}/prisma ./backend/services/${SERVICE_NAME}/prisma
+
+# Generate Prisma Client and build service TypeScript
+RUN npx prisma generate --schema=./backend/services/${SERVICE_NAME}/prisma/schema.prisma || true
+RUN npm run build --workspace=backend/services/${SERVICE_NAME}
+
+# Stage 2: Production Runtime
+FROM node:20-alpine AS runner
+
+WORKDIR /app
+ENV NODE_ENV=production
+
+# Security: run as non-root node user
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+
+ARG SERVICE_NAME
+ENV SERVICE_DIR=backend/services/${SERVICE_NAME}
+
+# Copy built artifacts and production dependencies
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/backend/shared/dist ./backend/shared/dist
+COPY --from=builder /app/backend/shared/package.json ./backend/shared/package.json
+COPY --from=builder /app/${SERVICE_DIR}/dist ./${SERVICE_DIR}/dist
+COPY --from=builder /app/${SERVICE_DIR}/package.json ./${SERVICE_DIR}/package.json
+COPY --from=builder /app/${SERVICE_DIR}/prisma ./${SERVICE_DIR}/prisma
+
+USER appuser
+
+WORKDIR /app/${SERVICE_DIR}
+
+EXPOSE 3000
+
+CMD ["node", "dist/server.js"]

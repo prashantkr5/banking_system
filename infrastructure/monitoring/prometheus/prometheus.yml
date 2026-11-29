@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'kong'
+    static_configs:
+      - targets: ['kong:8001']
+
+  - job_name: 'banking-microservices'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets:
+          - 'auth-service:3001'
+          - 'customer-service:3002'
+          - 'account-service:3003'
+          - 'transfer-service:3004'
+          - 'ledger-service:3005'
+          - 'risk-service:3006'
+          - 'notification-service:3007'
