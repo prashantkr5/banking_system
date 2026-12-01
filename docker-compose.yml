@@ -15,6 +15,8 @@ services:
     depends_on:
       kong:
         condition: service_healthy
+      frontend:
+        condition: service_started
     networks:
       - banking-net
 
@@ -308,6 +310,41 @@ services:
       KAFKA_BROKERS: kafka:9092
     depends_on:
       postgres:
+        condition: service_healthy
+    networks:
+      - banking-net
+
+  reconciliation-service:
+    build:
+      context: .
+      dockerfile: backend/services/reconciliation-service/Dockerfile
+    container_name: banking-reconciliation-service
+    restart: unless-stopped
+    environment:
+      PORT: 3008
+      NODE_ENV: development
+      KAFKA_BROKERS: kafka:9092
+      KAFKA_GROUP_ID: banking-reconciliation-group
+      LEDGER_SERVICE_URL: http://ledger-service:3005
+    depends_on:
+      - kafka
+      - ledger-service
+    networks:
+      - banking-net
+
+  # ========================================================
+  # 8. FRONTEND: React + Vite SPA
+  # ========================================================
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: banking-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      kong:
         condition: service_healthy
     networks:
       - banking-net

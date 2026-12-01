@@ -22,3 +22,4 @@ scrape_configs:
           - 'ledger-service:3005'
           - 'risk-service:3006'
           - 'notification-service:3007'
+          - 'reconciliation-service:3008'

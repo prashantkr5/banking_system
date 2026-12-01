@@ -1,0 +1,109 @@
+name: Banking System CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install workspace dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build shared package
+        run: npm run build --workspace=backend/shared
+
+      - name: Generate Prisma clients
+        run: |
+          for svc in auth-service customer-service account-service transfer-service ledger-service risk-service notification-service; do
+            npx prisma generate --schema="backend/services/${svc}/prisma/schema.prisma"
+          done
+
+      - name: TypeScript check — backend services
+        run: |
+          for svc in auth-service customer-service account-service transfer-service ledger-service risk-service notification-service reconciliation-service; do
+            echo "Checking ${svc}..."
+            npx tsc --noEmit -p "backend/services/${svc}/tsconfig.json"
+          done
+
+      - name: TypeScript check & build — frontend
+        run: |
+          cd frontend
+          npx tsc -b
+          npm run build
+
+  test:
+    runs-on: ubuntu-latest
+    needs: lint-and-typecheck
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: banking_admin
+          POSTGRES_PASSWORD: banking_secure_pass_2026
+          POSTGRES_DB: banking_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install workspace dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build shared package
+        run: npm run build --workspace=backend/shared
+
+      - name: Generate Prisma clients
+        run: |
+          for svc in auth-service account-service transfer-service; do
+            npx prisma generate --schema="backend/services/${svc}/prisma/schema.prisma"
+          done
+
+      - name: Run Auth Service Tests
+        run: npm test --workspace=backend/services/auth-service
+
+      - name: Run Account Service Tests
+        run: npm test --workspace=backend/services/account-service
+
+      - name: Run Transfer Service Tests
+        run: npm test --workspace=backend/services/transfer-service
+
+  build-docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Backend Docker Images
+        run: |
+          for svc in auth-service customer-service account-service transfer-service ledger-service risk-service notification-service; do
+            docker build -f infrastructure/docker/Dockerfile.service --build-arg SERVICE_NAME="${svc}" -t "banking/${svc}:ci" .
+          done
+      - name: Build Reconciliation & Frontend Docker Images
+        run: |
+          docker build -f backend/services/reconciliation-service/Dockerfile -t banking/reconciliation-service:ci .
+          docker build -f frontend/Dockerfile -t banking/frontend:ci .
