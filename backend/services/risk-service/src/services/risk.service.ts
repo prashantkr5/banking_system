@@ -1,6 +1,6 @@
 import { RiskRepository } from '../repositories/risk.repository.js';
 import { env } from '../config/env.js';
-import { RiskDecision } from '@prisma/client';
+import { RiskDecision } from '../../generated/prisma/index.js';
 import { MoneyUtil, Currency } from '@banking/shared';
 
 export interface EvaluateRiskDto {

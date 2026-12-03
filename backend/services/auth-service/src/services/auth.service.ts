@@ -5,7 +5,7 @@ import { ConflictError, UnauthorizedError, NotFoundError, AuthenticatedUser } fr
 import { UserRepository } from '../repositories/user.repository.js';
 import { env } from '../config/env.js';
 import { redis } from '../config/redis.js';
-import { Role } from '@prisma/client';
+import { Role } from '../../generated/prisma/index.js';
 
 export interface AuthTokens {
   accessToken: string;

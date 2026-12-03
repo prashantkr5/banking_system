@@ -10,7 +10,7 @@ import {
   AppError,
   BadRequestError,
 } from '@banking/shared';
-import { TransferStatus, SagaStepStatus } from '@prisma/client';
+import { TransferStatus, SagaStepStatus } from '../../generated/prisma/index.js';
 
 export interface SagaTransferContext {
   transferId: string;

@@ -12,7 +12,13 @@ export class OutboxProcessor {
     this.isRunning = true;
 
     this.timer = setInterval(async () => {
-      await this.processPendingEvents();
+      // A background poll must never crash the HTTP server (e.g. DB briefly unavailable).
+      try {
+        await this.processPendingEvents();
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        console.error(`[Outbox Processor Error]: ${message}`);
+      }
     }, intervalMs);
   }
 

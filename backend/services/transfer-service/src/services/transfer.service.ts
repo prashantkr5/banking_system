@@ -8,7 +8,7 @@ import { TransferRepository } from '../repositories/transfer.repository.js';
 import { TransferSagaOrchestrator } from '../saga/transfer.saga.js';
 import { prisma } from '../config/database.js';
 import { redis } from '../config/redis.js';
-import { TransferStatus } from '@prisma/client';
+import { TransferStatus } from '../../generated/prisma/index.js';
 
 export interface InitiateTransferDto {
   idempotencyKey: string;

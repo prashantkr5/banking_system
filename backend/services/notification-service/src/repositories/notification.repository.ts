@@ -1,5 +1,5 @@
 import { prisma } from '../config/database.js';
-import { NotificationLog, FailedNotificationDLQ, NotificationType, DeliveryStatus, Prisma } from '@prisma/client';
+import { NotificationLog, FailedNotificationDLQ, NotificationType, DeliveryStatus, Prisma } from '../../generated/prisma/index.js';
 
 export class NotificationRepository {
   async findByEventId(eventId: string): Promise<NotificationLog | null> {

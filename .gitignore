@@ -49,3 +49,6 @@ kafka_data/
 prometheus_data/
 grafana_data/
 kong_data/
+
+# Per-service generated Prisma clients
+backend/services/*/generated/

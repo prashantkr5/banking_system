@@ -1,5 +1,5 @@
 import { prisma } from '../config/database.js';
-import { OutboxEvent, OutboxStatus, Prisma } from '@prisma/client';
+import { OutboxEvent, OutboxStatus, Prisma } from '../../generated/prisma/index.js';
 
 export class OutboxRepository {
   async createEvent(

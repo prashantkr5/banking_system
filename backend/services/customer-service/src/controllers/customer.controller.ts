@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { CustomerService } from '../services/customer.service.js';
 import { ApiResponse, UnauthorizedError } from '@banking/shared';
-import { KycStatus } from '@prisma/client';
+import { KycStatus } from '../../generated/prisma/index.js';
 
 export class CustomerController {
   constructor(private readonly customerService: CustomerService = new CustomerService()) {}

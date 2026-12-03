@@ -1,5 +1,5 @@
 import { prisma } from '../config/database.js';
-import { LedgerTransaction, LedgerEntry, EntryType, TransactionStatus, Prisma } from '@prisma/client';
+import { LedgerTransaction, LedgerEntry, EntryType, TransactionStatus, Prisma } from '../../generated/prisma/index.js';
 
 export interface CreateDoubleEntryParams {
   transferId: string;

@@ -1,5 +1,5 @@
 import { prisma } from '../config/database.js';
-import { Transfer, TransferStatus, SagaStep, SagaStepStatus, Prisma } from '@prisma/client';
+import { Transfer, TransferStatus, SagaStep, SagaStepStatus, Prisma } from '../../generated/prisma/index.js';
 
 export class TransferRepository {
   async findById(id: string): Promise<(Transfer & { steps: SagaStep[] }) | null> {

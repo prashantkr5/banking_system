@@ -21,8 +21,12 @@ export const tokenStorage = {
   setStoredUser: (userJson: string): void => localStorage.setItem(USER_STORAGE_KEY, userJson),
 };
 
+// Single source of truth for the API base URL. Defaults to the same-origin `/api` path,
+// which the Vite dev server (or the production nginx) proxies to the backend.
+export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? '/api';
+
 export const apiClient = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -94,7 +98,7 @@ apiClient.interceptors.response.use(
 
     try {
       const refreshRes = await axios.post<ApiResponse<{ tokens: AuthTokens }>>(
-        '/api/v1/auth/refresh',
+        `${API_BASE_URL}/v1/auth/refresh`,
         { refreshToken }
       );
       const newTokens = refreshRes.data.data?.tokens;

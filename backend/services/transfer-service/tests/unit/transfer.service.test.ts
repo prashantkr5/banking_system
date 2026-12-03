@@ -4,7 +4,7 @@ import { TransferSagaOrchestrator } from '../../src/saga/transfer.saga.js';
 import { prisma } from '../../src/config/database.js';
 import { redis } from '../../src/config/redis.js';
 import { BadRequestError } from '@banking/shared';
-import { TransferStatus } from '@prisma/client';
+import { TransferStatus } from '../../generated/prisma/index.js';
 
 describe('TransferService Unit Tests', () => {
   let mockRepo: jest.Mocked<TransferRepository>;

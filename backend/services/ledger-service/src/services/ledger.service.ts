@@ -5,7 +5,7 @@ import {
   Currency,
 } from '@banking/shared';
 import { LedgerRepository, CreateDoubleEntryParams } from '../repositories/ledger.repository.js';
-import { EntryType } from '@prisma/client';
+import { EntryType } from '../../generated/prisma/index.js';
 
 export interface RecordTransactionDto {
   transferId: string;

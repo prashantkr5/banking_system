@@ -1,5 +1,5 @@
 import { prisma } from '../config/database.js';
-import { RiskRule, DailyAccountVelocity, RiskEvaluation, RiskDecision, Prisma } from '@prisma/client';
+import { RiskRule, DailyAccountVelocity, RiskEvaluation, RiskDecision, Prisma } from '../../generated/prisma/index.js';
 
 export class RiskRepository {
   async getActiveRules(): Promise<RiskRule[]> {

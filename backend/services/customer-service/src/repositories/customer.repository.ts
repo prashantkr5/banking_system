@@ -1,5 +1,5 @@
 import { prisma } from '../config/database.js';
-import { Customer, KycStatus, Prisma } from '@prisma/client';
+import { Customer, KycStatus, Prisma } from '../../generated/prisma/index.js';
 
 export class CustomerRepository {
   async findById(id: string): Promise<Customer | null> {

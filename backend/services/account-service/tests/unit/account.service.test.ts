@@ -2,7 +2,7 @@ import { AccountService } from '../../src/services/account.service.js';
 import { AccountRepository } from '../../src/repositories/account.repository.js';
 import { prisma } from '../../src/config/database.js';
 import { InsufficientFundsError } from '@banking/shared';
-import { AccountStatus, AccountType, HoldStatus } from '@prisma/client';
+import { AccountStatus, AccountType, HoldStatus } from '../../generated/prisma/index.js';
 
 describe('AccountService Unit Tests', () => {
   let mockRepo: jest.Mocked<AccountRepository>;

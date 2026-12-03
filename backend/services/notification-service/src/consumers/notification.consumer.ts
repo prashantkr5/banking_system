@@ -2,7 +2,7 @@ import { Consumer, EachMessagePayload } from 'kafkajs';
 import { createKafkaConsumer } from '../config/kafka.js';
 import { NotificationRepository } from '../repositories/notification.repository.js';
 import { KAFKA_TOPICS, MoneyUtil, Currency } from '@banking/shared';
-import { NotificationType, DeliveryStatus } from '@prisma/client';
+import { NotificationType, DeliveryStatus } from '../../generated/prisma/index.js';
 
 export class NotificationConsumer {
   private consumer: Consumer | null = null;

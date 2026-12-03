@@ -6,6 +6,7 @@ import { extractErrorMessage } from '../../services/api';
 import { Button } from '../../components/Button';
 import { ErrorAlert } from '../../components/ErrorAlert';
 import { Input } from '../../components/Input';
+import { BackendStatus } from '../../components/BackendStatus';
 
 function validatePasswordPolicy(password: string): string | null {
   if (password.length < 8) return 'Password must be at least 8 characters long.';
@@ -117,6 +118,8 @@ export function RegisterPage() {
             </Link>
           </p>
         </div>
+
+        <BackendStatus />
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import { prisma } from '../config/database.js';
-import { BankAccount, AccountHold, BalanceHistory, Prisma, AccountStatus, HoldStatus } from '@prisma/client';
+import { BankAccount, AccountHold, BalanceHistory, Prisma, AccountStatus, HoldStatus } from '../../generated/prisma/index.js';
 
 export class AccountRepository {
   async findById(id: string): Promise<BankAccount | null> {

@@ -1,6 +1,6 @@
 import { ConflictError, NotFoundError, ForbiddenError } from '@banking/shared';
 import { CustomerRepository } from '../repositories/customer.repository.js';
-import { KycStatus } from '@prisma/client';
+import { KycStatus } from '../../generated/prisma/index.js';
 
 export interface CreateCustomerDto {
   userId: string;

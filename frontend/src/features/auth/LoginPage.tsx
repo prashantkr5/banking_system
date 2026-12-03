@@ -6,6 +6,7 @@ import { extractErrorMessage } from '../../services/api';
 import { Button } from '../../components/Button';
 import { ErrorAlert } from '../../components/ErrorAlert';
 import { Input } from '../../components/Input';
+import { BackendStatus } from '../../components/BackendStatus';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -90,6 +91,8 @@ export function LoginPage() {
             </Link>
           </p>
         </div>
+
+        <BackendStatus />
       </div>
     </div>
   );

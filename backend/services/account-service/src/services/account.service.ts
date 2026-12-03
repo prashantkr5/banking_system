@@ -10,7 +10,7 @@ import {
 import { AccountRepository } from '../repositories/account.repository.js';
 import { prisma } from '../config/database.js';
 import { getKafkaProducer } from '../config/kafka.js';
-import { AccountType, AccountStatus, HoldStatus } from '@prisma/client';
+import { AccountType, AccountStatus, HoldStatus } from '../../generated/prisma/index.js';
 import { v4 as uuidv4 } from 'uuid';
 
 export interface CreateAccountDto {

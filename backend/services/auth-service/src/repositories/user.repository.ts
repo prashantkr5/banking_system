@@ -1,5 +1,5 @@
 import { prisma } from '../config/database.js';
-import { Role, User, RefreshToken } from '@prisma/client';
+import { Role, User, RefreshToken } from '../../generated/prisma/index.js';
 
 export interface CreateUserData {
   email: string;
